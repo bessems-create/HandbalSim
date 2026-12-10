@@ -107,19 +107,34 @@ const rugTex = (nr, ink) => canvasTex(128, 128, g => { g.fillStyle = ink; g.font
 function figuur(kleur, broek, nr, ink, opts = {}) {
   const g = new THREE.Group(), op = opts.ghost ? { transparent: true, opacity: .32, depthWrite: false } : {};
   const mS = new THREE.MeshStandardMaterial({ color: kleur, roughness: .6, ...op }), mH = new THREE.MeshStandardMaterial({ color: '#d9a982', roughness: .8, ...op }), mB = new THREE.MeshStandardMaterial({ color: broek, roughness: .7, ...op });
-  const deel = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !opts.ghost; par.add(m); return m; };
-  const benen = [-0.11, 0.11].map(x => { const p = new THREE.Group(); p.position.set(x, 0.9, 0); g.add(p); deel(new THREE.CapsuleGeometry(0.085, 0.62, 3, 8), mB, 0, -0.42, 0, p); return p; });
-  deel(new THREE.CapsuleGeometry(0.2, 0.42, 4, 10), mS, 0, 1.3, 0).scale.set(1, 1, .72);
-  deel(new THREE.SphereGeometry(0.13, 14, 10), mH, 0, 1.78, 0);
-  const armen = [-0.27, 0.27].map(x => { const p = new THREE.Group(); p.position.set(x, 1.5, 0); g.add(p); deel(new THREE.CapsuleGeometry(0.06, 0.48, 3, 6), mS, 0, -0.28, 0, p); return p; });
+  const deel = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !opts.ghost; par.add(m); return m; };
+  const grp = (par, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); par.add(q); return q; };
+  const lijf = grp(g, 0, 0, 0);                       // zakt door de knieen
+  // benen: dij (heup) + onderbeen (knie)
+  const benen = [-0.11, 0.11].map(x => {
+    const dij = grp(lijf, x, 0.9, 0); deel(new THREE.CapsuleGeometry(0.09, 0.3, 3, 8), mB, 0, -0.22, 0, dij);
+    const knie = grp(dij, 0, -0.45, 0); deel(new THREE.CapsuleGeometry(0.075, 0.32, 3, 8), mH, 0, -0.2, 0, knie);
+    deel(new THREE.BoxGeometry(0.11, 0.07, 0.24), mB, 0, -0.42, 0.05, knie);
+    return { dij, knie };
+  });
+  // romp (heup als draaipunt) met hoofd en armen
+  const romp = grp(lijf, 0, 0.9, 0);
+  deel(new THREE.CapsuleGeometry(0.2, 0.42, 4, 10), mS, 0, 0.4, 0, romp).scale.set(1, 1, .72);
+  deel(new THREE.SphereGeometry(0.13, 14, 10), mH, 0, 0.88, 0, romp);
+  const armen = [-0.27, 0.27].map(x => {
+    const sch = grp(romp, x, 0.6, 0); deel(new THREE.CapsuleGeometry(0.065, 0.2, 3, 6), mS, 0, -0.15, 0, sch);
+    const elb = grp(sch, 0, -0.3, 0); deel(new THREE.CapsuleGeometry(0.055, 0.2, 3, 6), mH, 0, -0.14, 0, elb);
+    const hand = grp(elb, 0, -0.3, 0); deel(new THREE.SphereGeometry(0.06, 8, 6), mH, 0, 0, 0, hand);
+    return { sch, elb, hand, kant: Math.sign(x) };
+  });
   if (!opts.ghost) {
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: rugTex(nr, ink), transparent: true }));
-    rug.position.set(0, 1.36, -0.152); rug.rotation.y = Math.PI; g.add(rug);
+    rug.position.set(0, 0.46, -0.152); rug.rotation.y = Math.PI; romp.add(rug);
     const lbl = new THREE.Sprite(new THREE.SpriteMaterial({ map: nrTex(nr, kleur, ink), depthTest: false }));
     lbl.position.y = 2.25; lbl.scale.set(.52, .52, 1); lbl.renderOrder = 10; g.add(lbl);
   }
   scene.add(g);
-  return { g, benen, armen, fase: 0 };
+  return { g, lijf, romp, benen, armen, fase: 0, pose: null };
 }
 let aanv = {}, verd = [], keeper, schaduw = [];
 const bal = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 12), new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#3a3010', roughness: .5 }));
@@ -333,30 +348,130 @@ function renderVergelijk() {
 function frameOp(r, t) { const fi = t / r.dt, a = Math.max(0, Math.min(r.frames.length - 1, Math.floor(fi))), b = Math.min(r.frames.length - 1, a + 1); return [r.frames[a], r.frames[b], Math.max(0, Math.min(1, fi - a))]; }
 const L = (a, b, f) => a + (b - a) * f;
 const lp = (p, q, f) => ({ x: L(p.x, q.x, f), z: L(p.z, q.z, f) });
-function zet(fig, p, kijk, snel, tijd) {
-  fig.g.position.set(p.x, 0, p.z);
+// Houdingen. Arm: [naar voren/omhoog (negatief), zijwaarts, elleboog (negatief = gebogen)]. armen[0] = rechterarm (werparm).
+const HOUDING = {
+  klaar:    { zak: .10, voor: .10, R: [-0.45, .15, -1.25], L: [-0.45, .15, -1.25] },          // aanvaller zonder bal: handen klaar voor de vangst
+  bal:      { zak: .12, voor: .15, R: [-0.95, .10, -1.15], L: [-0.85, .05, -1.05] },          // bal voor de borst, beschermd
+  vangen:   { zak: .08, voor: .05, R: [-1.35, .25, -0.45], L: [-1.35, .25, -0.45] },          // handen omhoog als doel voor de pass
+  haal:     { zak: .10, voor: -.12, R: [-2.55, .55, -1.55], L: [-1.05, .30, -0.35] },         // werparm hoog achter het hoofd
+  worp:     { zak: .06, voor: .30, R: [-1.25, .20, -0.10], L: [-0.35, .35, -0.60] },          // werparm zwiept naar voren
+  verdedig: { zak: .20, voor: .18, R: [-0.55, .95, -0.95], L: [-0.55, .95, -0.95] },          // armen wijd en half hoog: passlijnen dicht
+  druk:     { zak: .14, voor: .12, R: [-2.65, .20, -0.25], L: [-1.35, .25, -0.25] },          // tegen de balbezitter: arm omhoog tegen de werparm, andere arm naar de bal
+  blok:     { zak: .02, voor: .02, R: [-2.95, .12, -0.05], L: [-2.95, .12, -0.05] },          // blokken: beide armen gestrekt omhoog
+  terug:    { zak: .16, voor: .10, R: [-0.30, 1.15, -0.55], L: [-0.30, 1.15, -0.55] },        // terugzakken: armen wijd, blik op de bal
+  keeper:   { zak: .22, voor: .12, R: [-0.70, 1.05, -1.10], L: [-0.70, 1.05, -1.10] },
+  redding:  { zak: .02, voor: -.05, R: [-2.55, .75, -0.10], L: [-2.55, .75, -0.10] },
+  juich:    { zak: 0, voor: -.05, R: [-2.9, .5, -0.2], L: [-2.9, .5, -0.2] }
+};
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+function mengH(a, b, f) {
+  const m = (x, y) => x + (y - x) * f, arm = (x, y) => [m(x[0], y[0]), m(x[1], y[1]), m(x[2], y[2])];
+  return { zak: m(a.zak, b.zak), voor: m(a.voor, b.voor), R: arm(a.R, b.R), L: arm(a.L, b.L), sprong: m(a.sprong || 0, b.sprong || 0) };
+}
+// Momenten uit de simulatie: passes, schoten en vangsten per speler
+function momenten(r) {
+  if (r._mom) return r._mom;
+  const m = []; let vorige = null;
+  r.frames.forEach(f => {
+    const b = f.ball;
+    if (vorige) {
+      if (b.mode === 'pass' && vorige.mode !== 'pass' && vorige.holder) m.push({ t: f.t, id: vorige.holder, type: 'pass', naar: b.focus });
+      if (b.mode === 'schot' && vorige.mode !== 'schot' && vorige.holder) m.push({ t: f.t, id: vorige.holder, type: 'schot' });
+    }
+    vorige = b;
+  });
+  return (r._mom = m);
+}
+function zet(fig, p, kijk, vel, h, dt, nu) {
+  fig.g.position.set(p.x, h.sprong || 0, p.z);
   const doelR = Math.atan2(kijk.x - p.x, kijk.z - p.z);
-  let d = doelR - fig.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); fig.g.rotation.y += d * 0.25;
-  fig.fase += snel * 0.11;
-  const sw = Math.min(1, snel / 4) * 0.7 * Math.sin(fig.fase);
-  fig.benen[0].rotation.x = sw; fig.benen[1].rotation.x = -sw; fig.armen[0].rotation.x = -sw * .8; fig.armen[1].rotation.x = sw * .8;
+  let d = doelR - fig.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); fig.g.rotation.y += d * (dt > 0 ? Math.min(1, dt * 14) : 1);
+  // vloeiend naar de nieuwe houding
+  const k = dt > 0 ? 1 - Math.exp(-dt * 14) : 1;
+  fig.pose = fig.pose ? mengH(fig.pose, h, k) : mengH(h, h, 0);
+  const P = fig.pose, snel = Math.hypot(vel.x, vel.z);
+  // looprichting t.o.v. de kijkrichting: vooruit of zijwaarts (schuifpas)
+  const ry = fig.g.rotation.y, vf = vel.x * Math.sin(ry) + vel.z * Math.cos(ry), vz = vel.x * Math.cos(ry) - vel.z * Math.sin(ry);
+  fig.fase += (dt > 0 ? snel * dt * 2.6 : 0);
+  const amp = Math.min(1, snel / 4.5), zij = Math.abs(vz) > Math.abs(vf) * 1.2, sn = Math.sin(fig.fase);
+  // door de knieen zakken
+  const kz = Math.acos(clampN(1 - P.zak / 0.9, 0.2, 1));
+  fig.lijf.position.y = -P.zak;
+  fig.romp.rotation.x = P.voor + amp * 0.12 * Math.sign(vf || 1) * (zij ? 0 : 1);
+  fig.benen.forEach((b, i) => {
+    const s = i ? -1 : 1;
+    if (zij) { b.dij.rotation.set(-kz, 0, s * (0.08 + amp * 0.22 * Math.abs(sn))); b.knie.rotation.x = 2 * kz; }
+    else { const sw = amp * 0.75 * sn * s * Math.sign(vf || 1); b.dij.rotation.set(-kz + sw, 0, 0); b.knie.rotation.x = 2 * kz + amp * 0.9 * Math.max(0, -sn * s); }
+  });
+  fig.armen.forEach((a, i) => {
+    const w = i === 0 ? P.R : P.L, s = i ? -1 : 1, slinger = zij ? 0 : amp * 0.55 * sn * s * Math.sign(vf || 1) * (1 - Math.min(1, Math.abs(w[0]) / 2));
+    a.sch.rotation.set(w[0] - slinger, 0, a.kant * w[1]);
+    a.elb.rotation.x = w[2];
+  });
+}
+const _v = new THREE.Vector3(), _w = new THREE.Vector3();
+function handPos(fig, beide) {
+  fig.g.updateMatrixWorld(true);
+  fig.armen[0].hand.getWorldPosition(_v);
+  if (beide) { fig.armen[1].hand.getWorldPosition(_w); _v.add(_w).multiplyScalar(0.5); }
+  return _v.clone();
 }
 let vorigT = -1, juichen = 0;
 function toon(dtReal, nu) {
   const [fa, fb, f] = frameOp(run, st.t), dtS = Math.max(1e-3, run.dt);
-  for (const a of SC.aanvallers) {
-    const p = lp(fa.P[a.id], fb.P[a.id], f), v = Math.hypot(fb.P[a.id].x - fa.P[a.id].x, fb.P[a.id].z - fa.P[a.id].z) / dtS;
-    const kijk = fa.ball.holder === a.id || v < 0.5 ? { x: S.GX, z: 0 } : { x: p.x + (fb.P[a.id].x - fa.P[a.id].x) * 50 + 2, z: p.z + (fb.P[a.id].z - fa.P[a.id].z) * 50 };
-    zet(aanv[a.id], p, kijk, st.play ? v * st.speed : 0, nu);
-  }
+  const dtA = st.play ? dtReal * st.speed : 0, M = momenten(run), t = st.t;
   const bp = { x: L(fa.ball.x, fb.ball.x, f), y: L(fa.ball.y, fb.ball.y, f), z: L(fa.ball.z, fb.ball.z, f) };
-  verd.forEach((v, j) => { const p = lp(fa.D[j], fb.D[j], f), s = Math.hypot(fb.D[j].x - fa.D[j].x, fb.D[j].z - fa.D[j].z) / dtS; zet(v, p, { x: bp.x, z: bp.z }, st.play ? s * st.speed : 0, nu); });
-  zet(keeper, lp(fa.K, fb.K, f), { x: bp.x, z: bp.z }, 0, nu);
-  const hold = fa.ball.holder && aanv[fa.ball.holder];
-  bal.position.set(bp.x + (hold ? 0.25 : 0), bp.y + (hold ? Math.abs(Math.sin(nu * 6)) * 0.05 : 0), bp.z);
+  const mom = (id, type, voor, na) => M.find(m => m.id === id && m.type === type && t >= m.t - voor && t <= m.t + na);
+  const schot = M.find(m => m.type === 'schot' && t >= m.t - 0.45 && t <= m.t + 0.5);
+  const doelpunt = run.uitkomst && run.uitkomst.type === 'doelpunt' && t >= run.uitkomst.t + 0.5;
+  let balHand = null;
+  for (const a of SC.aanvallers) {
+    const p = lp(fa.P[a.id], fb.P[a.id], f), vel = { x: (fb.P[a.id].x - fa.P[a.id].x) / dtS, z: (fb.P[a.id].z - fa.P[a.id].z) / dtS }, v = Math.hypot(vel.x, vel.z);
+    const heeft = fa.ball.holder === a.id, krijgt = fa.ball.mode === 'pass' && fa.ball.focus === a.id;
+    let h = HOUDING.klaar, beide = true;
+    const ps = mom(a.id, 'pass', 0.3, 0.25), sc = mom(a.id, 'schot', 0.45, 0.45);
+    if (sc) {                                           // sprongschot
+      const u = (t - sc.t) / 0.45; beide = false;
+      h = u < 0 ? mengH(HOUDING.bal, HOUDING.haal, clampN(1 + u * 1.6, 0, 1)) : mengH(HOUDING.haal, HOUDING.worp, clampN(u * 3, 0, 1));
+      h = { ...h, sprong: 0.42 * Math.max(0, Math.cos(clampN(u, -1, 1) * Math.PI / 2)) };
+    } else if (ps) {                                    // pass: uithalen en doorzwiepen
+      const u = t - ps.t; beide = false;
+      h = u < 0 ? mengH(HOUDING.bal, HOUDING.haal, clampN(1 + u / 0.3, 0, 1)) : mengH(HOUDING.haal, HOUDING.worp, clampN(u / 0.12, 0, 1));
+    } else if (heeft) h = HOUDING.bal;
+    else if (krijgt) h = HOUDING.vangen;
+    else if (doelpunt) h = { ...HOUDING.juich, sprong: Math.abs(Math.sin(nu * 6 + a.nr)) * 0.2 };
+    const kijk = heeft || krijgt || v < 0.5 ? (krijgt ? { x: bp.x, z: bp.z } : { x: S.GX, z: 0 }) : { x: p.x + vel.x * 0.8 + 2, z: p.z + vel.z * 0.8 };
+    zet(aanv[a.id], p, kijk, vel, h, dtA, nu);
+    if (heeft || (ps && t < ps.t) || (sc && t < sc.t)) balHand = handPos(aanv[a.id], beide);
+  }
+  verd.forEach((fig, j) => {
+    const p = lp(fa.D[j], fb.D[j], f), vel = { x: (fb.D[j].x - fa.D[j].x) / dtS, z: (fb.D[j].z - fa.D[j].z) / dtS };
+    const tg = fa.tg[j], hp = fa.ball.holder && fa.P[fa.ball.holder], afst = hp ? Math.hypot(hp.x - p.x, hp.z - p.z) : 99;
+    const weg = (vel.x * (p.x - bp.x) + vel.z * (p.z - bp.z)) > 0 && Math.hypot(vel.x, vel.z) > 1.2;
+    let h = HOUDING.verdedig;
+    if (schot) { const sp = fa.P[schot.id] || fb.P[schot.id], ds = sp ? Math.hypot(sp.x - p.x, sp.z - p.z) : 99;
+      if (ds < 3.2) { const u = (t - schot.t) / 0.45; h = { ...HOUDING.blok, sprong: 0.28 * Math.max(0, Math.cos(clampN(u, -1, 1) * Math.PI / 2)) }; } }
+    if (h === HOUDING.verdedig) {
+      if (fa.ball.holder === tg && afst < 2.8) h = HOUDING.druk;
+      else if (weg) h = HOUDING.terug;
+    }
+    zet(fig, p, { x: bp.x, z: bp.z }, vel, h, dtA, nu);
+  });
+  { const kp = lp(fa.K, fb.K, f), kv = { x: (fb.K.x - fa.K.x) / dtS, z: (fb.K.z - fa.K.z) / dtS };
+    let h = HOUDING.keeper;
+    if (fa.ball.mode === 'schot' && run.uitkomst) { const u = clampN((t - run.uitkomst.t) / 0.35, 0, 1), kant = Math.sign((fa.ball.z || 0) - kp.z) || 1;
+      h = mengH(HOUDING.keeper, HOUDING.redding, u); h = { ...h, sprong: 0.25 * Math.sin(u * Math.PI), R: [h.R[0], h.R[1] + (kant < 0 ? 0.6 : -0.2) * u, h.R[2]], L: [h.L[0], h.L[1] + (kant > 0 ? 0.6 : -0.2) * u, h.L[2]] }; }
+    zet(keeper, kp, { x: bp.x, z: bp.z }, kv, h, dtA, nu); }
+  // bal in de hand van de balbezitter, bij het loslaten vloeiend naar de baan
+  if (balHand) bal.position.copy(balHand);
+  else {
+    const los = M.filter(m => t >= m.t && t < m.t + 0.15).pop();
+    bal.position.set(bp.x, bp.y, bp.z);
+    if (los && aanv[los.id]) { const hp2 = handPos(aanv[los.id], false), u = (t - los.t) / 0.15; bal.position.lerp(hp2, 1 - u); }
+  }
   balRing.visible = !!fa.ball.holder; if (fa.ball.holder) balRing.position.set(bp.x, 0.025, bp.z);
   // schaduw-verdediging
-  schaduw.forEach((g, j) => { g.g.visible = !!ghost; if (ghost) { const [ga, gb, gf] = frameOp(ghost, st.t); zet(g, lp(ga.D[j], gb.D[j], gf), bp, 0, nu); } });
+  schaduw.forEach((g, j) => { g.g.visible = !!ghost; if (ghost) { const [ga, gb, gf] = frameOp(ghost, st.t); zet(g, lp(ga.D[j], gb.D[j], gf), bp, { x: 0, z: 0 }, HOUDING.verdedig, dtA, nu); } });
   // volgring
   const vp = volgPos(fa, fb, f); volgRing.visible = st.cam === 'volg' && !!vp; if (vp) volgRing.position.set(vp.x, 0.024, vp.z);
   // analyse
