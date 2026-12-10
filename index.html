@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbal 3D-simulatie</title>
+<meta name="claude:search" content="Interactieve 3D-handbalsimulatie in een sporthal voor jeugdspelers. Je kiest een aanvalspatroon (geven en gaan, parallelstoot, kruising, sper en afrollen, inloop van de hoek) tegen een 6:0-, 5:1- of 3:2:1-verdediging, kiest hoe de verdediging reageert en ziet vrije ruimte, passlijnen en schiethoek. Met afspelen, vertraagd, stap voor stap, drie camera's en beslismomenten met uitleg. Een digitaal tactiekbord voor handbaltraining.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: helder en sportief, zoals een trainer die met een tactiekbord uitlegt; korte zinnen voor jeugd.
+   IDEA: een sporthal met een digitaal tactiekbord eromheen; het speelveld is het scherm.
+   PICTURE: de 3D-hal zelf vult het scherm; bediening als een scorebord-strook eronder.
+   COLOUR and TYPE: zaalvloer blauw en terracotta, aanval geel, verdediging rood, vrije ruimte groen; Barlow Condensed als scorebordletter, Barlow voor tekst.
+   LAYOUT: veld links groot, instellingen rechts (onder 900px als uitschuifpaneel), bediening onderaan. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0f1317);--panel:light-dark(#ffffff,#181d23);--ink:light-dark(#141a21,#e9edf1);--mut:light-dark(#5a6572,#9aa6b2);--line:light-dark(#d9dee4,#2a313a);--att:#f4b400;--def:#e0313f;--ok:#17a35a;--acc:light-dark(#1f6386,#5fb3dc);--chip:light-dark(#f2f4f7,#222830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{display:grid;height:100dvh;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;line-height:1.1;margin-right:auto}
+.brand b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.brand span{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;display:block}
+header .sel select{max-width:230px}
+.lvl{display:flex;gap:4px}
+.lvl button{width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font:700 18px "Barlow Condensed",sans-serif}
+.lvl button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.lvl button:disabled{opacity:.45;cursor:not-allowed}
+.lvl.wide button{width:auto;min-width:52px;padding:0 10px}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>span{font-size:14px;color:var(--mut)}
+.sel{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+select{height:40px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:var(--chip);padding:0 8px;font-size:16px}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#paneelKnop{display:none}
+.stage{position:relative;grid-column:1;grid-row:2;overflow:hidden;background:#2a2f38;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hud span{background:rgba(12,16,22,.78);color:#fff;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.hud b{font-family:"Barlow Condensed",sans-serif;font-size:17px}
+.cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#141a21;padding:6px 14px;border-radius:999px;font-weight:600;font-size:15px;max-width:calc(100% - 24px);text-align:center;pointer-events:none;transition:opacity .25s}
+.legend{position:absolute;right:10px;bottom:56px;background:rgba(12,16,22,.72);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;display:grid;gap:2px;pointer-events:none}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.hint{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:var(--att);color:#1a1300;padding:8px 14px;border-radius:10px;font-weight:600;max-width:92%;text-align:center}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,11,15,.45);padding:14px;z-index:5}
+.over.zij{background:none;place-items:end start;pointer-events:none}
+.over.zij .card{pointer-events:auto;width:min(410px,100%);max-height:78%}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 18px 16px;width:min(520px,100%);max-height:100%;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card h2{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px;text-wrap:balance}
+.card p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);min-height:48px}
+.opts button small{display:block;color:var(--mut);font-size:14px}
+.opts button.goed{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.opts button.fout{border-color:var(--def);box-shadow:inset 4px 0 0 var(--def)}
+.fb{border-radius:10px;padding:10px 12px;background:var(--chip);margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.niv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.niv button{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--chip);padding:10px;min-height:44px}
+.niv button b{font:700 20px "Barlow Condensed",sans-serif;display:block}
+.niv button small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+.niv button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.niv button:disabled{opacity:.55}
+aside{grid-column:2;grid-row:2/4;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:4px 14px 20px}
+aside h3{font:700 19px "Barlow Condensed",sans-serif;margin:16px 0 6px}
+aside h4{font:600 15px system-ui,sans-serif;margin:10px 0 4px;color:var(--mut)}
+.blok{border-top:1px solid var(--line);margin:0 -14px;padding:0 14px}
+.blok:last-of-type{border-bottom:1px solid var(--line)}
+.blok summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font:700 19px "Barlow Condensed",sans-serif}
+.blok summary::-webkit-details-marker{display:none}
+.blok summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;opacity:.6}
+.blok[open] summary::after{transform:rotate(-135deg)}
+.blok .st{font:600 12px system-ui,sans-serif;color:var(--mut);background:var(--chip);border-radius:99px;padding:2px 8px}
+.blok .st.aan{background:var(--acc);color:#fff}
+.blok .st:empty{display:none}
+.blok .in{padding-bottom:12px}
+.blok summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reac{display:grid;gap:6px}
+.reac button{text-align:left;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:8px 10px;min-height:44px}
+.reac button b{display:block}
+.reac button small{color:var(--mut);font-size:14px;line-height:1.3;display:block}
+.reac button[aria-pressed=true]{border-color:var(--def);box-shadow:inset 4px 0 0 var(--def)}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.patk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.patk button{text-align:left;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);line-height:1.2;font-weight:600}
+.patk button small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.patk button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.patk button[aria-pressed=true] small{color:inherit;opacity:.75}
+.seg button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.f{display:grid;gap:4px;margin:8px 0;font-size:14px;color:var(--mut)}
+.f select,.f input{width:100%}
+.mob{display:none!important}
+input[type=range]{accent-color:var(--acc);height:28px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.cur td{background:var(--chip);font-weight:600}
+.note{font-size:13px;color:var(--mut)}
+footer{grid-column:1;grid-row:3;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+footer .ic{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;padding:0}
+footer .ic.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+footer svg{width:20px;height:20px;fill:currentColor}
+#tl{flex:1 1 180px}
+#tijd{font:600 18px "Barlow Condensed",sans-serif;min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.spd{display:flex;gap:4px}
+.spd button{height:44px;min-width:48px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:600}
+.spd button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;background:var(--chip);padding:8px}
+#json{height:46vh}
+.f input,.f textarea{border:1px solid var(--line);border-radius:8px;background:var(--chip);padding:8px;font-size:16px;color:var(--ink)}
+.card .f textarea{font:15px/1.4 Barlow,sans-serif}
+.eh{font:700 20px "Barlow Condensed",sans-serif;margin:18px 0 6px}
+.sl{display:grid;gap:2px;margin:10px 0}
+.sl span{display:flex;justify-content:space-between;gap:10px}
+.sl output{font:600 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl small{color:var(--mut);font-size:13px;line-height:1.3}
+.sl input{width:100%}
+.vd{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.vd .sl{margin:4px 0}
+.over.zij .card.breed{width:min(460px,100%);max-height:96%}
+.err{color:var(--acc);font-size:14px;min-height:1.4em}
+@media(max-width:900px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ #paneelKnop{display:inline-flex;align-items:center}
+ aside{position:fixed;left:0;right:0;bottom:0;max-height:72dvh;z-index:8;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3);transform:translateY(105%);transition:transform .25s}
+ aside.open{transform:none}
+ .legend{display:none}
+ .brand span{display:none}
+}
+@media(max-width:600px){
+ .grp>span{display:none}
+ .brand{flex:1 1 auto}
+ header .sel{display:none}
+ #paneelKnop{order:1}
+ .grp{order:2}
+ .lvl button{width:40px}
+ .lvl.wide button{min-width:48px;padding:0 8px}
+ .mob{display:grid!important}
+ header{gap:8px;padding:6px 10px}
+ .sel span{display:none}
+ .hud span{font-size:13px;padding:3px 8px}
+ footer{gap:6px;padding:6px 8px}
+ #tl{order:9;flex-basis:100%}
+ .spd button{min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="brand"><b>HandbalAPP</b><span id="brandSub">Kruising midden–links tegen 6:0</span></div>
+  <div class="grp"><span>Leeftijd</span><div class="lvl" id="lvl" role="group" aria-label="Leeftijd">
+   <button data-n="D" title="D-jeugd (10–12 jaar)">D</button>
+   <button data-n="C" title="C-jeugd (12–14 jaar)">C</button>
+   <button data-n="B" title="B-jeugd (14–16 jaar)">B</button>
+   <button data-n="A" title="A-jeugd (16–18 jaar)">A</button>
+  </div></div>
+  <div class="grp"><span>Verdediging</span><div class="lvl wide" id="sysTop" role="group" aria-label="Verdedigingssysteem"></div></div>
+  <label class="sel"><span>Aanval</span><select id="pat" aria-label="Aanvalspatroon"></select></label>
+  <label class="sel" hidden><span>Ik speel als</span>
+   <select id="rol"><option value="kijker">Kijker</option><option value="verdediger">Verdediger (nr. 5)</option><option value="aanvaller">Aanvaller met bal</option></select>
+  </label>
+  <button class="btn" id="paneelKnop" aria-expanded="false" aria-controls="panel">Instellingen</button>
+ </header>
+
+ <div class="stage" id="stage">
+  <canvas id="c" aria-label="3D-handbalveld"></canvas>
+  <div class="hud" id="hud"><span>De sporthal wordt geladen…</span></div>
+  <div class="cap" id="cap" style="opacity:0"></div>
+  <div class="legend">
+   <div><i style="background:#f4b400"></i>Aanval</div>
+   <div><i style="background:#e0313f"></i><span id="legDef">Verdediging (6:0)</span></div>
+   <div><i style="background:rgba(40,200,110,.8)"></i>Vrije ruimte</div>
+   <div><i style="background:#2bd17a"></i>Open passlijn</div>
+   <div><i style="background:#ff5a5a"></i>Dichte passlijn</div>
+   <div><i style="background:rgba(255,255,255,.7)"></i>Schiethoek</div>
+  </div>
+  <div class="hint" id="hint" hidden></div>
+  <div class="over" id="over" hidden><div class="card" id="kaart"></div></div>
+ </div>
+
+ <aside id="panel" aria-label="Instellingen">
+  <h3>Aanvalspatroon</h3>
+  <div class="patk" id="patKnoppen" role="group" aria-label="Aanvalspatroon"></div>
+  <select id="pat2" hidden aria-hidden="true" tabindex="-1"></select>
+  <div class="f"><h3 style="margin-bottom:0">Ik speel als</h3><select id="rol2" aria-label="Ik speel als"><option value="kijker">Kijker</option><option value="verdediger">Verdediger (nr. 5)</option><option value="aanvaller">Aanvaller met bal</option></select></div>
+  <p class="note" id="patUitleg"></p>
+  <div class="seg" id="sysKnoppen" hidden></div>
+  <p class="note" id="sysUitleg"></p>
+  <h3>Reactie van de verdediging</h3>
+  <div class="reac" id="reac"></div>
+  <details class="blok" name="paneel" data-b="zoek"><summary>Beste oplossing zoeken<span class="st" id="stZoek">uit</span></summary><div class="in">
+  <p class="note">De app rekent alle reacties door. De aanval speelt de bal rond tot iemand genoeg kans heeft om te schieten.</p>
+  <div class="f"><span>Aanvaller schiet pas vanaf <b id="drLbl">50%</b> schietkans</span><input type="range" id="drempel" min="0.2" max="0.9" step="0.05" value="0.5" aria-label="Schietdrempel"></div>
+  <div class="f"><span>Hooguit <b id="mpLbl">4</b> extra passes</span><input type="range" id="maxPass" min="1" max="6" step="1" value="4" aria-label="Maximaal aantal passes"></div>
+  <button class="btn pri" id="zoekKnop" aria-pressed="false">Zoek de beste oplossing</button>
+  </div></details>
+  <details class="blok" name="paneel" data-b="verg"><summary>Vergelijken<span class="st" id="stVerg">uit</span></summary><div class="in">
+  <label class="chk"><input type="checkbox" id="verg"> Toon een tweede reactie als schaduw</label>
+  <div class="f"><select id="met" aria-label="Vergelijk met"></select></div>
+  <table id="vtab"><thead><tr><th>Reactie</th><th>Kans bij vangst</th><th>Uitkomst</th></tr></thead><tbody></tbody></table>
+  <p class="note">Kans bij vangst = schietkans van de balontvanger op het beslismoment.</p>
+  </div></details>
+  <details class="blok" name="paneel" data-b="weer"><summary>Weergave en camera<span class="st" id="stWeer"></span></summary><div class="in">
+  <h4>Wat laat het veld zien?</h4>
+  <label class="chk"><input type="checkbox" data-l="ruimte" checked> Vrije ruimte</label>
+  <label class="chk"><input type="checkbox" data-l="pass" checked> Passlijnen (open of dicht)</label>
+  <label class="chk"><input type="checkbox" data-l="hoek" checked> Schiethoek</label>
+  <label class="chk"><input type="checkbox" data-l="overtal" checked> Overtal rond de bal</label>
+  <label class="chk"><input type="checkbox" data-l="lijnen" checked> Looplijnen en pass</label>
+  <h4>Camera</h4>
+  <div class="seg" id="cams"><button data-c="boven">Bovenaanzicht</button><button data-c="tribune" aria-pressed="true">Tribune</button><button data-c="volg">Meekijken</button></div>
+  <div class="f">Meekijken met<select id="volg"></select></div>
+  </div></details>
+  <details class="blok" name="paneel" data-b="teken"><summary>Looplijnen zelf tekenen</summary><div class="in">
+  <p class="note">Kies een speler en sleep op het veld waar hij heen loopt. De verdediging reageert volgens de regels.</p>
+  <div class="seg" id="teken"></div>
+  <div id="passBox"><div class="f"><span id="passLbl">Pass naar</span><select id="passNaar"></select></div>
+  <div class="f"><span>Passmoment: <b id="ptLbl"></b></span><input type="range" id="passT" min="0.2" max="2.6" step="0.05"></div></div>
+  <button class="btn" id="herstel">Looplijnen terugzetten</button>
+  </div></details>
+  <details class="blok" name="paneel" data-b="regels"><summary>Spelregels voor trainers</summary><div class="in">
+  <p class="note">Stel met schuifjes en vinkjes in hoe de verdediging reageert: reactietijd, uitstappen, overnemen, helpen, zakken. Je ziet het effect meteen op het veld.</p>
+  <button class="btn pri" id="regelsKnop">Regels instellen</button>
+  </div></details>
+ </aside>
+
+ <footer>
+  <button class="ic" id="bRestart" title="Opnieuw" aria-label="Opnieuw"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></button>
+  <button class="ic" id="bTerug" title="Stap terug" aria-label="Stap terug"><svg viewBox="0 0 24 24"><path d="M16 5v14l-9-7z"/><path d="M5 5h2v14H5z"/></svg></button>
+  <button class="ic pri" id="bPlay" title="Afspelen" aria-label="Afspelen"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4v16l13-8z"/></svg></button>
+  <button class="ic" id="bVooruit" title="Stap vooruit" aria-label="Stap vooruit"><svg viewBox="0 0 24 24"><path d="M8 5v14l9-7z"/><path d="M17 5h2v14h-2z"/></svg></button>
+  <div class="spd" id="spd" aria-label="Snelheid"><button data-s="0.25">¼×</button><button data-s="0.5" aria-pressed="true">½×</button><button data-s="1">1×</button></div>
+  <input type="range" id="tl" min="0" max="3" step="0.01" value="0" aria-label="Tijdlijn">
+  <span id="tijd">0,00 s</span>
+ </footer>
+</div>
+<script src="sim.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

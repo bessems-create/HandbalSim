@@ -1,0 +1,670 @@
+[
+  {
+    "id": "geven-en-gaan",
+    "titel": "Geven en gaan",
+    "niveau": "D",
+    "omschrijving": "De linkeropbouw speelt de bal naar de middenopbouw en sprint meteen het gat in tussen 4 en 5. Hij vraagt de bal terug.",
+    "duur_s": 3.2,
+    "reactie_vanaf_s": 0.45,
+    "beslis_na_vangst_s": 0.1,
+    "bal_start": "LO",
+    "passes": [
+      {
+        "van": "LO",
+        "naar": "MO",
+        "t": 0.3
+      },
+      {
+        "van": "MO",
+        "naar": "LO",
+        "t": 1.25
+      }
+    ],
+    "pass_opties": [
+      "MO",
+      "CL",
+      "LH"
+    ],
+    "aanvallers": [
+      {
+        "id": "LH",
+        "nr": 7,
+        "naam": "linkshoek",
+        "start": [
+          17.6,
+          -8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "LO",
+        "nr": 9,
+        "naam": "linkeropbouw",
+        "start": [
+          10.6,
+          -5.6
+        ],
+        "pad": [
+          [
+            11.0,
+            -5.2
+          ],
+          [
+            12.6,
+            -3.4
+          ]
+        ],
+        "vertrek_s": 0.35,
+        "snelheid_ms": 5.0
+      },
+      {
+        "id": "MO",
+        "nr": 10,
+        "naam": "middenopbouw",
+        "start": [
+          9.5,
+          0
+        ],
+        "pad": [
+          [
+            10.0,
+            -0.3
+          ]
+        ],
+        "vertrek_s": 0.3,
+        "snelheid_ms": 2.0
+      },
+      {
+        "id": "RO",
+        "nr": 11,
+        "naam": "rechteropbouw",
+        "start": [
+          10.6,
+          5.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "RH",
+        "nr": 14,
+        "naam": "rechtshoek",
+        "start": [
+          17.6,
+          8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "CL",
+        "nr": 13,
+        "naam": "cirkelloper",
+        "start": [
+          13.6,
+          2.5
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      }
+    ],
+    "beslismomenten": {
+      "verdediger": {
+        "speler": 4,
+        "vraag": "Jij bent nummer 4 ({pos}) in een {sys}-verdediging. Jouw tegenstander (9) speelt de bal af en sprint meteen naar binnen. Wat doe jij?"
+      },
+      "aanvaller": {}
+    }
+  },
+  {
+    "id": "parallelstoot",
+    "titel": "Parallelstoot naar links",
+    "niveau": "C",
+    "omschrijving": "De middenopbouw stoot in het gat tussen 5 en 4 en speelt door. De linkeropbouw stoot tussen 4 en 3 en speelt de linkshoek aan.",
+    "duur_s": 3.6,
+    "reactie_vanaf_s": 0.6,
+    "beslis_na_vangst_s": 0.1,
+    "bal_start": "MO",
+    "passes": [
+      {
+        "van": "MO",
+        "naar": "LO",
+        "t": 0.95
+      },
+      {
+        "van": "LO",
+        "naar": "LH",
+        "t": 1.85
+      }
+    ],
+    "pass_opties": [
+      "LO",
+      "CL",
+      "MO"
+    ],
+    "aanvallers": [
+      {
+        "id": "LH",
+        "nr": 7,
+        "naam": "linkshoek",
+        "start": [
+          17.6,
+          -8.6
+        ],
+        "pad": [
+          [
+            17.0,
+            -8.7
+          ]
+        ],
+        "vertrek_s": 1.4,
+        "snelheid_ms": 2.0
+      },
+      {
+        "id": "LO",
+        "nr": 9,
+        "naam": "linkeropbouw",
+        "start": [
+          10.6,
+          -5.6
+        ],
+        "pad": [
+          [
+            12.2,
+            -6.3
+          ]
+        ],
+        "vertrek_s": 0.7,
+        "snelheid_ms": 4.6
+      },
+      {
+        "id": "MO",
+        "nr": 10,
+        "naam": "middenopbouw",
+        "start": [
+          9.5,
+          0
+        ],
+        "pad": [
+          [
+            11.4,
+            -2.6
+          ]
+        ],
+        "vertrek_s": 0.1,
+        "snelheid_ms": 4.6
+      },
+      {
+        "id": "RO",
+        "nr": 11,
+        "naam": "rechteropbouw",
+        "start": [
+          10.6,
+          5.6
+        ],
+        "pad": [
+          [
+            11.0,
+            4.6
+          ]
+        ],
+        "vertrek_s": 1.0,
+        "snelheid_ms": 2.5
+      },
+      {
+        "id": "RH",
+        "nr": 14,
+        "naam": "rechtshoek",
+        "start": [
+          17.6,
+          8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "CL",
+        "nr": 13,
+        "naam": "cirkelloper",
+        "start": [
+          13.6,
+          2.5
+        ],
+        "pad": [
+          [
+            13.7,
+            1.0
+          ]
+        ],
+        "vertrek_s": 0.8,
+        "snelheid_ms": 2.0
+      }
+    ],
+    "beslismomenten": {
+      "verdediger": {
+        "speler": 3,
+        "vraag": "Jij bent nummer 3 ({pos}) in een {sys}-verdediging. De opbouwers stoten één voor één naar links op je af. Wat doet de verdediging?"
+      },
+      "aanvaller": {}
+    }
+  },
+  {
+    "_uitleg": "Coördinaten in meters. x = afstand vanaf de middenlijn (0) richting het doel (doellijn op 20). y = zijwaarts: negatief = linkerkant van de aanval, positief = rechterkant. Een looplijn ('pad') is een lijst punten [x, y]. Een speler vertrekt op 'vertrek_s' en loopt met 'snelheid_ms'.",
+    "id": "kruising",
+    "titel": "Kruising midden–links",
+    "niveau": "B",
+    "duur_s": 3.4,
+    "reactie_vanaf_s": 1.0,
+    "beslis_na_vangst_s": 0.12,
+    "bal_start": "MO",
+    "pass_opties": [
+      "CL",
+      "RO",
+      "MO"
+    ],
+    "aanvallers": [
+      {
+        "id": "LH",
+        "nr": 7,
+        "naam": "linkshoek",
+        "start": [
+          17.6,
+          -8.6
+        ],
+        "pad": [
+          [
+            17.3,
+            -8.3
+          ]
+        ],
+        "vertrek_s": 1.0,
+        "snelheid_ms": 1.5
+      },
+      {
+        "id": "LO",
+        "nr": 9,
+        "naam": "linkeropbouw",
+        "start": [
+          10.6,
+          -5.6
+        ],
+        "pad": [
+          [
+            10.0,
+            -4.2
+          ],
+          [
+            10.3,
+            -2.0
+          ],
+          [
+            11.3,
+            -1.1
+          ]
+        ],
+        "vertrek_s": 0.7,
+        "snelheid_ms": 4.8
+      },
+      {
+        "id": "MO",
+        "nr": 10,
+        "naam": "middenopbouw",
+        "start": [
+          9.5,
+          0
+        ],
+        "pad": [
+          [
+            10.5,
+            -1.8
+          ],
+          [
+            11.0,
+            -5.0
+          ]
+        ],
+        "vertrek_s": 0.1,
+        "snelheid_ms": 4.4
+      },
+      {
+        "id": "RO",
+        "nr": 11,
+        "naam": "rechteropbouw",
+        "start": [
+          10.6,
+          5.6
+        ],
+        "pad": [
+          [
+            11.0,
+            4.6
+          ]
+        ],
+        "vertrek_s": 1.2,
+        "snelheid_ms": 2.5
+      },
+      {
+        "id": "RH",
+        "nr": 14,
+        "naam": "rechtshoek",
+        "start": [
+          17.6,
+          8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1
+      },
+      {
+        "id": "CL",
+        "nr": 13,
+        "naam": "cirkelloper",
+        "start": [
+          13.6,
+          2.5
+        ],
+        "pad": [
+          [
+            13.7,
+            1.2
+          ]
+        ],
+        "vertrek_s": 1.4,
+        "snelheid_ms": 2.0
+      }
+    ],
+    "beslismomenten": {
+      "verdediger": {
+        "speler": 5,
+        "vraag": "Jij bent nummer 5 ({pos}) in een {sys}-verdediging. De middenopbouw dribbelt schuin naar links, de linkeropbouw kruist achter hem langs. Wat doen jij en nummer 4?"
+      },
+      "aanvaller": {
+        "speler": "LO",
+        "vraag": "Jij bent nummer 9 (linkeropbouw) en je vangt net de bal. Wat doe jij nu?"
+      }
+    },
+    "passes": [
+      {
+        "van": "MO",
+        "naar": "LO",
+        "t": 1.25
+      }
+    ],
+    "omschrijving": "De middenopbouw dribbelt schuin naar links, de linkeropbouw kruist achter hem langs en krijgt de bal."
+  },
+  {
+    "id": "sper",
+    "titel": "Sper en afrollen",
+    "niveau": "B",
+    "omschrijving": "De cirkelloper zet een sper naast nummer 5. De middenopbouw gaat er rechts langs; daarna rolt de cirkelloper af naar het doel.",
+    "duur_s": 3.4,
+    "reactie_vanaf_s": 0.7,
+    "beslis_t": 1.55,
+    "bal_start": "MO",
+    "passes": [],
+    "pass_opties": [
+      "CL",
+      "RO",
+      "LO"
+    ],
+    "aanvallers": [
+      {
+        "id": "LH",
+        "nr": 7,
+        "naam": "linkshoek",
+        "start": [
+          17.6,
+          -8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "LO",
+        "nr": 9,
+        "naam": "linkeropbouw",
+        "start": [
+          10.6,
+          -5.6
+        ],
+        "pad": [
+          [
+            10.9,
+            -5.0
+          ]
+        ],
+        "vertrek_s": 1.2,
+        "snelheid_ms": 2.0
+      },
+      {
+        "id": "MO",
+        "nr": 10,
+        "naam": "middenopbouw",
+        "start": [
+          9.5,
+          0
+        ],
+        "pad": [
+          [
+            10.1,
+            -0.9
+          ],
+          [
+            11.0,
+            0.9
+          ],
+          [
+            11.8,
+            1.8
+          ]
+        ],
+        "vertrek_s": 0.1,
+        "snelheid_ms": 3.0
+      },
+      {
+        "id": "RO",
+        "nr": 11,
+        "naam": "rechteropbouw",
+        "start": [
+          10.6,
+          5.6
+        ],
+        "pad": [
+          [
+            11.0,
+            4.8
+          ]
+        ],
+        "vertrek_s": 1.0,
+        "snelheid_ms": 2.0
+      },
+      {
+        "id": "RH",
+        "nr": 14,
+        "naam": "rechtshoek",
+        "start": [
+          17.6,
+          8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "CL",
+        "nr": 13,
+        "naam": "cirkelloper",
+        "start": [
+          13.6,
+          2.5
+        ],
+        "pad": [
+          [
+            11.35,
+            0.2,
+            0.65
+          ],
+          [
+            13.9,
+            -0.4
+          ]
+        ],
+        "vertrek_s": 0.2,
+        "snelheid_ms": 4.5,
+        "sper": {
+          "van": 0.85,
+          "tot": 1.6
+        }
+      }
+    ],
+    "beslismomenten": {
+      "verdediger": {
+        "speler": 5,
+        "vraag": "Jij bent nummer 5 ({pos}) in een {sys}-verdediging. De cirkelloper zet een sper naast je en de middenopbouw komt eraan. Wat doe jij?"
+      },
+      "aanvaller": {}
+    }
+  },
+  {
+    "id": "inloop",
+    "titel": "Inloop van de linkshoek",
+    "niveau": "A",
+    "omschrijving": "Na de pass naar de linkeropbouw loopt de linkshoek langs de 6 meter naar binnen en wordt een tweede cirkelloper.",
+    "duur_s": 3.4,
+    "reactie_vanaf_s": 0.5,
+    "beslis_t": 1.7,
+    "bal_start": "MO",
+    "passes": [
+      {
+        "van": "MO",
+        "naar": "LO",
+        "t": 0.35
+      }
+    ],
+    "pass_opties": [
+      "LH",
+      "CL",
+      "MO"
+    ],
+    "aanvallers": [
+      {
+        "id": "LH",
+        "nr": 7,
+        "naam": "linkshoek",
+        "start": [
+          17.6,
+          -8.6
+        ],
+        "pad": [
+          [
+            15.8,
+            -6.6
+          ],
+          [
+            14.3,
+            -4.0
+          ],
+          [
+            13.9,
+            -2.6
+          ]
+        ],
+        "vertrek_s": 0.4,
+        "snelheid_ms": 4.6
+      },
+      {
+        "id": "LO",
+        "nr": 9,
+        "naam": "linkeropbouw",
+        "start": [
+          10.6,
+          -5.6
+        ],
+        "pad": [
+          [
+            11.2,
+            -5.3
+          ],
+          [
+            11.8,
+            -4.6
+          ]
+        ],
+        "vertrek_s": 0.8,
+        "snelheid_ms": 2.5
+      },
+      {
+        "id": "MO",
+        "nr": 10,
+        "naam": "middenopbouw",
+        "start": [
+          9.5,
+          0
+        ],
+        "pad": [
+          [
+            10.0,
+            -0.8
+          ]
+        ],
+        "vertrek_s": 0.5,
+        "snelheid_ms": 2.0
+      },
+      {
+        "id": "RO",
+        "nr": 11,
+        "naam": "rechteropbouw",
+        "start": [
+          10.6,
+          5.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "RH",
+        "nr": 14,
+        "naam": "rechtshoek",
+        "start": [
+          17.6,
+          8.6
+        ],
+        "pad": [],
+        "vertrek_s": 0,
+        "snelheid_ms": 1.0
+      },
+      {
+        "id": "CL",
+        "nr": 13,
+        "naam": "cirkelloper",
+        "start": [
+          13.6,
+          2.5
+        ],
+        "pad": [
+          [
+            13.7,
+            1.4
+          ]
+        ],
+        "vertrek_s": 1.0,
+        "snelheid_ms": 2.0
+      }
+    ],
+    "beslismomenten": {
+      "verdediger": {
+        "speler": 3,
+        "vraag": "Jij bent nummer 3 ({pos}) in een {sys}-verdediging. Jouw linkshoek loopt langs de 6 meter naar binnen. Wat doe jij?"
+      },
+      "aanvaller": {}
+    }
+  }
+]

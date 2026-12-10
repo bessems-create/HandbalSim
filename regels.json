@@ -1,0 +1,470 @@
+{
+  "_uitleg": "Gedragsregels van de verdediging. Pas getallen of teksten aan en sla op (of gebruik 'Regels aanpassen' in de app). Afstanden in meters (gemeten vanaf de doelmond, net als de 6- en 9-meterlijn), tijden in seconden, hoeken in graden: 0 = recht voor het doel, negatief = linkerkant van de aanval. Per verdedigingssysteem (6:0, 5:1, 3:2:1) staat bij elke verdediger zijn hoek en diepte (afstand tot het doel).",
+  "algemeen": {
+    "reactietijd_s": 0.3,
+    "snelheid_verdediger_ms": 4.6,
+    "basis_afstand_m": 6.4,
+    "uitstap_afstand_m": 1.1,
+    "max_uitstap_m": 9.5,
+    "verschuiven_naar_bal": 0.25,
+    "helpen_naar_bal": 0.12,
+    "dreiging_afstand_m": 11.5,
+    "botsing_afstand_m": 1.2,
+    "botsing_vertraging": 0.35,
+    "passnelheid_ms": 11,
+    "snelheid_doorbraak_ms": 5.5,
+    "kruis_afstand_m": 2,
+    "zone_rand_graden": 9,
+    "diepte_gewicht": 8,
+    "sper_bereik_m": 0.9,
+    "sper_vertraging": 0.12,
+    "sper_achterlangs_snelheid": 0.6,
+    "dubbel_afstand_m": 4,
+    "meeschuiven_naar_bal": 0.03,
+    "helpzijde_vanaf_graden": 35,
+    "helpzijde_zakken_m": 0.5,
+    "helpzijde_indraaien": 0.15,
+    "terugzakken_direct": true,
+    "terugzakken_naar_bal": 0.3
+  },
+  "_algemeen_uitleg": {
+    "reactietijd_s": "Hoe lang een verdediger nodig heeft om te zien wat er gebeurt.",
+    "basis_afstand_m": "Waar verdedigers staan als ze niet uitstappen (zakken).",
+    "uitstap_afstand_m": "Hoe ver vóór de balbezitter de verdediger gaat staan bij uitstappen.",
+    "max_uitstap_m": "Verder dan dit stapt niemand uit.",
+    "verschuiven_naar_bal": "0 = op eigen plek blijven, 1 = helemaal naar de bal schuiven (verdedigers zonder tegenstander in hun zone).",
+    "helpen_naar_bal": "Hoeveel een verdediger met een eigen tegenstander naar de balkant helpt.",
+    "dreiging_afstand_m": "Aanvallers verder dan dit van het doel worden niet opgepakt.",
+    "botsing_vertraging": "Snelheid als twee verdedigers elkaar in de weg lopen (0,35 = 35%).",
+    "kruis_afstand_m": "Verdedigers lopen niet door elkaar heen. Staat een medespeler minder dan dit (in diepte) van je af, dan moet je er voorlangs omheen.",
+    "zone_rand_graden": "Hoe ver (in graden) een zoneverdediger van zijn eigen plek af mag. Wie meeloopt negeert dit.",
+    "diepte_gewicht": "Bij het verdelen van aanvallers: hoe zwaar een verschil in diepte telt tegenover een verschil in hoek (graden per meter).",
+    "sper_bereik_m": "Hoe dicht een verdediger bij een sperrende aanvaller moet zijn om vast te lopen.",
+    "sper_vertraging": "Snelheid van een verdediger die tegen een sper aanloopt (0,12 = 12%).",
+    "sper_achterlangs_snelheid": "Snelheid als je achter de sper langs gaat (reactie met achterlangs).",
+    "dubbel_afstand_m": "Een dubbelende verdediger gaat alleen op de balbezitter af als die binnen deze afstand is.",
+    "meeschuiven_naar_bal": "Hoeveel elke verdediger met een eigen tegenstander met de bal meeschuift (het blok verschuift als geheel).",
+    "helpzijde_vanaf_graden": "Vanaf hoeveel graden van de bal staat een verdediger aan de helpzijde.",
+    "helpzijde_zakken_m": "Hoeveel meter een verdediger aan de helpzijde terugzakt richting de 6 meter.",
+    "helpzijde_indraaien": "Hoeveel een verdediger aan de helpzijde naar het midden indraait.",
+    "terugzakken_direct": "Krijgt de man van een uitgestapte verdediger de bal niet (meer), dan zakt die verdediger meteen terug, zonder reactietijd.",
+    "terugzakken_naar_bal": "Hoe schuin de verdediger bij het terugzakken richting de bal loopt (0 = recht terug)."
+  },
+  "analyse": {
+    "vrije_ruimte_m": 2.5,
+    "passlijn_dicht_m": 0.9,
+    "onderschep_m": 0.55,
+    "overtal_straal_m": 4.5,
+    "blokkeer_breedte_m": 0.55,
+    "blokkeer_bereik_m": 3.5,
+    "doorbraak_ruimte_m": 1.5,
+    "doelpunt_vanaf": 0.42
+  },
+  "systeem": "6:0",
+  "systemen": {
+    "6:0": {
+      "naam": "6:0",
+      "uitleg": "Zes verdedigers op één lijn bij de 6 meter. Sterk tegen de cirkelloper; uitstappen naar de balbezitter is nodig.",
+      "verdedigers": [
+        {
+          "nr": 3,
+          "positie": "rechtsbuiten",
+          "hoek": -68,
+          "man": "LH",
+          "diepte": 6.4
+        },
+        {
+          "nr": 4,
+          "positie": "rechtshalf",
+          "hoek": -40,
+          "man": "LO",
+          "diepte": 6.4
+        },
+        {
+          "nr": 5,
+          "positie": "rechtsmidden",
+          "hoek": -14,
+          "man": "MO",
+          "diepte": 6.4
+        },
+        {
+          "nr": 6,
+          "positie": "linksmidden",
+          "hoek": 14,
+          "man": "CL",
+          "diepte": 6.4
+        },
+        {
+          "nr": 8,
+          "positie": "linkshalf",
+          "hoek": 40,
+          "man": "RO",
+          "diepte": 6.4
+        },
+        {
+          "nr": 2,
+          "positie": "linksbuiten",
+          "hoek": 68,
+          "man": "RH",
+          "diepte": 6.4
+        }
+      ]
+    },
+    "5:1": {
+      "naam": "5:1",
+      "uitleg": "Vijf verdedigers bij de 6 meter en één voorspeler (5) die de middenopbouw stoort.",
+      "verdedigers": [
+        {
+          "nr": 3,
+          "positie": "rechtsbuiten",
+          "hoek": -68,
+          "diepte": 6.4,
+          "man": "LH"
+        },
+        {
+          "nr": 4,
+          "positie": "rechtshalf",
+          "hoek": -36,
+          "diepte": 6.6,
+          "man": "LO"
+        },
+        {
+          "nr": 5,
+          "positie": "voorspeler",
+          "hoek": -4,
+          "diepte": 8.8,
+          "man": "MO"
+        },
+        {
+          "nr": 6,
+          "positie": "midden",
+          "hoek": 8,
+          "diepte": 6.4,
+          "man": "CL"
+        },
+        {
+          "nr": 8,
+          "positie": "linkshalf",
+          "hoek": 36,
+          "diepte": 6.6,
+          "man": "RO"
+        },
+        {
+          "nr": 2,
+          "positie": "linksbuiten",
+          "hoek": 68,
+          "diepte": 6.4,
+          "man": "RH"
+        }
+      ]
+    },
+    "3:2:1": {
+      "naam": "3:2:1",
+      "uitleg": "Offensief: drie verdedigers bij de 6 meter, twee halfvoren op ongeveer 8 meter en een voorspeler (5) diep op de middenopbouw.",
+      "verdedigers": [
+        {
+          "nr": 3,
+          "positie": "rechtsachter",
+          "hoek": -60,
+          "diepte": 6.4,
+          "man": "LH"
+        },
+        {
+          "nr": 4,
+          "positie": "halfvoor rechts",
+          "hoek": -34,
+          "diepte": 8,
+          "man": "LO"
+        },
+        {
+          "nr": 5,
+          "positie": "voorspeler",
+          "hoek": 0,
+          "diepte": 9.2,
+          "man": "MO"
+        },
+        {
+          "nr": 6,
+          "positie": "achter midden",
+          "hoek": 6,
+          "diepte": 6.4,
+          "man": "CL"
+        },
+        {
+          "nr": 8,
+          "positie": "halfvoor links",
+          "hoek": 34,
+          "diepte": 8,
+          "man": "RO"
+        },
+        {
+          "nr": 2,
+          "positie": "linksachter",
+          "hoek": 60,
+          "diepte": 6.4,
+          "man": "RH"
+        }
+      ]
+    }
+  },
+  "_reacties_uitleg": "Per aanvalspatroon staan de mogelijke verdedigingsreacties. Knoppen per reactie: uitstappen, helpen, man_volgen (nummers die hun eigen man volgen), dubbelen (nummers die ook op de bal gaan), achterlangs (achter een sper langs), reactietijd_s (eigen reactietijd), goed (de juiste keuze).",
+  "patronen": {
+    "kruising": {
+      "standaard": "overnemen",
+      "reacties": [
+        {
+          "id": "overnemen",
+          "naam": "Overnemen",
+          "kort": "4 neemt de middenopbouw over, 5 blijft in het midden en pakt de linkeropbouw.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [],
+          "goed": true,
+          "uitleg": "Bij overnemen blijft iedere verdediger in zijn eigen zone. Komt een aanvaller jouw zone in, dan is hij van jou; loopt hij eruit, dan geef je hem door aan je buurman. Roep 'neem!': doordat jullie praten reageren jullie sneller (reactietijd 0,12 s in plaats van 0,3 s).",
+          "gevolg": "Er ontstaat geen gat. De linkeropbouw krijgt de bal, maar nummer 5 staat al vóór hem.",
+          "reactietijd_s": 0.12,
+          "gevolg_systeem": {
+            "5:1": "4 neemt de middenopbouw over en voorspeler 5 staat al vóór de linkeropbouw. Er is geen gat en geen vrij schot; de aanval moet opnieuw opbouwen.",
+            "3:2:1": "Halfvoor 4 neemt de middenopbouw over en voorspeler 5 staat al vóór de linkeropbouw. Er is geen gat en geen vrij schot; de aanval loopt vast."
+          }
+        },
+        {
+          "id": "meelopen",
+          "naam": "Meelopen",
+          "kort": "4 en 5 volgen allebei hun eigen aanvaller door de kruising heen.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [
+            4,
+            5
+          ],
+          "goed": false,
+          "uitleg": "Bij meelopen blijf je bij je eigen aanvaller, ook als hij door de zone van een ander loopt. Bij een kruising lopen de twee verdedigers elkaar in de weg en verlaten ze allebei hun plek.",
+          "gevolg": "Nummer 5 loopt mee naar links en laat het midden leeg. Nummer 4 moet achter hem langs en komt te laat: er ligt een gat precies waar de linkeropbouw de bal krijgt.",
+          "gevolg_systeem": {
+            "5:1": "Voorspeler 5 loopt mee met de middenopbouw en 4 met de linkeropbouw. In het midden ontstaat een gat waar de linkeropbouw de bal krijgt.",
+            "3:2:1": "Voorspeler 5 loopt mee met de middenopbouw en halfvoor 4 met de linkeropbouw. Het midden ligt open en de linkeropbouw kan instappen."
+          }
+        },
+        {
+          "id": "zakken",
+          "naam": "Zakken",
+          "kort": "4 en 5 blijven op de 6 meter en wachten af.",
+          "toewijzing": "zone",
+          "uitstappen": false,
+          "helpen": false,
+          "man_volgen": [],
+          "goed": false,
+          "uitleg": "Zakken houdt gaten dicht, maar wie niet uitstapt geeft de aanvaller tijd en ruimte. Op 9 meter kan hij dan zonder druk mikken of instappen.",
+          "gevolg": "Er is geen gat, maar de linkeropbouw kan zonder druk op 9 meter schieten of instappen.",
+          "gevolg_systeem": {
+            "5:1": "4 blijft staan en voorspeler 5 geeft alleen druk vóór de linkeropbouw. Met één pass vindt de aanval toch ruimte.",
+            "3:2:1": "De halfvoren blijven op hun plek, maar voorspeler 5 staat al vóór de linkeropbouw. Er is druk zonder dat iemand hoeft uit te stappen."
+          }
+        }
+      ]
+    },
+    "geven-en-gaan": {
+      "standaard": "meelopen",
+      "reacties": [
+        {
+          "id": "meelopen",
+          "naam": "Meelopen met je man",
+          "kort": "4 draait mee en blijft tussen de loper en het doel.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [
+            4
+          ],
+          "goed": true,
+          "uitleg": "Na een pass is je tegenstander het gevaarlijkst: hij gaat lopen. Draai mee, blijf tussen hem en het doel en kijk over je schouder naar de bal.",
+          "gevolg": "4 loopt mee met 9. De terugpass is dicht en 10 moet een andere oplossing zoeken.",
+          "reactietijd_s": 0.15
+        },
+        {
+          "id": "balkijken",
+          "naam": "Naar de bal kijken",
+          "kort": "4 kijkt de pass na en reageert te laat op de loper.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [
+            4
+          ],
+          "goed": false,
+          "uitleg": "Wie de bal nakijkt, ziet zijn tegenstander niet wegsprinten. Een halve seconde te laat is genoeg voor een vrije bal.",
+          "gevolg": "4 kijkt naar de bal en reageert te laat. 9 sprint het gat in en krijgt de bal terug.",
+          "reactietijd_s": 0.75
+        },
+        {
+          "id": "zakken",
+          "naam": "Blijven staan",
+          "kort": "4 en 5 blijven op de 6 meter en laten de loper komen.",
+          "toewijzing": "zone",
+          "uitstappen": false,
+          "helpen": false,
+          "man_volgen": [],
+          "goed": false,
+          "uitleg": "Blijven staan houdt het gat klein, maar de loper krijgt de bal zonder druk en kan kiezen.",
+          "gevolg": "Niemand gaat mee. 9 vangt de bal vlak voor de verdediging en heeft tijd om te kiezen."
+        }
+      ]
+    },
+    "parallelstoot": {
+      "standaard": "doorschuiven",
+      "reacties": [
+        {
+          "id": "doorschuiven",
+          "naam": "Uitstappen en terugzakken",
+          "kort": "Wie de bal heeft wordt aangevallen; na de pass zak je terug en schuif je mee.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [],
+          "goed": true,
+          "uitleg": "Tegen een parallelstoot stapt steeds alleen de verdediger tegenover de bal uit. Is de bal weg, dan zak je meteen terug en schuift de hele rij mee. Zo blijft de hoek gedekt.",
+          "gevolg": "Elke stoot wordt opgevangen door één verdediger. 3 blijft bij de linkshoek en er ontstaat geen overtal.",
+          "reactietijd_s": 0.15
+        },
+        {
+          "id": "dubbelen",
+          "naam": "Dubbelen op de bal",
+          "kort": "3 en 4 helpen allebei op de balbezitter.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [],
+          "goed": false,
+          "uitleg": "Twee verdedigers op één aanvaller lijkt sterk, maar ergens staat nu iemand vrij. Bij een parallelstoot is dat bijna altijd de hoek.",
+          "gevolg": "3 komt binnen helpen op de linkeropbouw en laat de linkshoek vrij. Eén pass en de hoek kan vrij schieten.",
+          "dubbelen": [
+            3,
+            4
+          ]
+        },
+        {
+          "id": "zakken",
+          "naam": "Te diep blijven",
+          "kort": "Niemand stapt uit; iedereen wacht op de 6 meter.",
+          "toewijzing": "zone",
+          "uitstappen": false,
+          "helpen": false,
+          "man_volgen": [],
+          "goed": false,
+          "uitleg": "Wie niet uitstapt, laat de opbouwers ongehinderd tot 8 meter komen. Een parallelstoot hoeft dan niet eens af te lopen: er is al een schot.",
+          "gevolg": "De opbouwers krijgen geen druk en kunnen vanaf 8 à 9 meter vrij schieten."
+        }
+      ]
+    },
+    "sper": {
+      "standaard": "wisselen",
+      "reacties": [
+        {
+          "id": "wisselen",
+          "naam": "Wisselen (overnemen)",
+          "kort": "6 neemt de balbezitter over, 5 pakt de cirkelloper die afrolt.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [],
+          "goed": true,
+          "uitleg": "Bij een sper wissel je van tegenstander: de verdediger van de cirkelloper pakt de balbezitter en jij neemt de cirkelloper. Roep op tijd \"wissel!\".",
+          "gevolg": "De sper levert niets op: 6 staat meteen voor 10 en 5 houdt de afrollende cirkelloper vast.",
+          "reactietijd_s": 0.15
+        },
+        {
+          "id": "doorvechten",
+          "naam": "Door de sper heen vechten",
+          "kort": "5 probeert bij de middenopbouw te blijven en loopt vast op de sper.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [
+            5
+          ],
+          "goed": false,
+          "uitleg": "Door de sper heen gaan kost tijd: je loopt vast en je buurman moet helpen. Dan staat de cirkelloper vrij.",
+          "gevolg": "5 loopt vast op de sper. 6 moet de middenopbouw opvangen en de cirkelloper rolt vrij af."
+        },
+        {
+          "id": "achterlangs",
+          "naam": "Achter de sper langs",
+          "kort": "5 gaat achter de sper langs en blijft diep.",
+          "toewijzing": "zone",
+          "uitstappen": false,
+          "helpen": true,
+          "man_volgen": [
+            5
+          ],
+          "goed": false,
+          "uitleg": "Achter de sper langs gaan is veilig tegen de doorbraak, maar je komt niet meer bij de schutter. Tegen een goede afstandsschutter is dat te laat.",
+          "gevolg": "5 glipt achter de sper langs maar komt niet meer uit. De middenopbouw kan zonder druk van 8 meter schieten.",
+          "achterlangs": true
+        }
+      ]
+    },
+    "inloop": {
+      "standaard": "doorgeven",
+      "reacties": [
+        {
+          "id": "doorgeven",
+          "naam": "Doorgeven",
+          "kort": "3 loopt mee tot zijn zonegrens en geeft de inloper door aan 4.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [],
+          "goed": true,
+          "uitleg": "Loopt de hoek in, dan begeleid je hem tot je zonegrens en geef je hem door (\"hij komt!\"). Je buurman pakt hem, jij gaat terug naar je plek.",
+          "gevolg": "De inloper wordt netjes overgenomen door 4. Er komt geen tweede vrije cirkelloper.",
+          "reactietijd_s": 0.15
+        },
+        {
+          "id": "meelopen",
+          "naam": "Meelopen naar binnen",
+          "kort": "3 loopt mee met de linkshoek tot in het midden.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": true,
+          "man_volgen": [
+            3
+          ],
+          "goed": false,
+          "uitleg": "Meelopen houdt de inloper vast, maar jij staat nu op de verkeerde plek: binnen staan twee verdedigers op één man en buiten is ruimte.",
+          "gevolg": "3 loopt mee naar binnen en houdt de inloper vast. Dat kan werken, maar de linkerkant is nu leeg: gaat de bal snel terug naar buiten, dan ligt daar ruimte."
+        },
+        {
+          "id": "niemand",
+          "naam": "Te laat doorgeven",
+          "kort": "Niemand roept; 4 ziet de inloper pas laat.",
+          "toewijzing": "zone",
+          "uitstappen": true,
+          "helpen": false,
+          "man_volgen": [],
+          "goed": false,
+          "uitleg": "Zonder praten weet je buurman niet dat de inloper eraan komt. Hij reageert te laat en de inloper staat vrij op de 6 meter.",
+          "gevolg": "De inloper komt vrij tussen 4 en 5 en kan van dichtbij scoren.",
+          "reactietijd_s": 0.7
+        }
+      ]
+    }
+  },
+  "patroon": "kruising",
+  "breedte": {
+    "D": 0.9,
+    "C": 0.95,
+    "B": 1,
+    "A": 1.12
+  },
+  "_breedte_uitleg": "Hoe breed de aanval staat per leeftijd (1 = standaard). Alle zijwaartse posities en looplijnen worden hiermee vermenigvuldigd. Bij 1,12 staan de hoeken bijna op de zijlijn.",
+  "aanval": {
+    "terug_snelheid_ms": 3.5,
+    "opbouw_mee_naar_bal": 0.15,
+    "opbouw_diepte_m": 9.5,
+    "cirkel_mee_naar_bal": 0.35,
+    "_uitleg": "Na zijn pass zakt een aanvaller terug naar zijn basisplek: zijn startplek, iets meegeschoven naar de bal. Opbouwspelers gaan terug op diepte (aanloop voor de volgende actie), hoeken blijven breed, de cirkelloper schuift mee naar de balkant."
+  }
+}
